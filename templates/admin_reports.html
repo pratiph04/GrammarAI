@@ -1,0 +1,29 @@
+{% extends "admin_base.html" %}
+{% block title %}Reports · GrammarAI Admin{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card"><span class="stat-label label-indigo">Users</span><strong class="stat-value value-indigo">{{ stats.total_users }}</strong></div>
+  <div class="stat-card"><span class="stat-label label-green">Grammar checks</span><strong class="stat-value value-green">{{ stats.total_checks }}</strong></div>
+  <div class="stat-card"><span class="stat-label label-amber">Feedback entries</span><strong class="stat-value value-amber">{{ summary.total }}</strong></div>
+  <div class="stat-card"><span class="stat-label label-violet">Avg. Score</span><strong class="stat-value value-violet">{{ stats.avg_score if stats.avg_score is not none else "–" }}</strong></div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Download reports</h2><span>CSV files that open in Excel</span></div>
+  <div class="report-list">
+    <div class="report-row">
+      <div><strong>User information</strong><span>Name, email, join date, number of checks and last activity for every user.</span></div>
+      <a class="btn btn-accent btn-sm" href="{{ url_for('admin_report_users') }}">Download</a>
+    </div>
+    <div class="report-row">
+      <div><strong>User feedback</strong><span>Every rating and comment submitted by users.</span></div>
+      <a class="btn btn-accent btn-sm" href="{{ url_for('admin_report_feedback') }}">Download</a>
+    </div>
+    <div class="report-row">
+      <div><strong>Access statistics</strong><span>Grammar checks and active users per day for the last 30 days.</span></div>
+      <a class="btn btn-accent btn-sm" href="{{ url_for('admin_report_activity') }}">Download</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

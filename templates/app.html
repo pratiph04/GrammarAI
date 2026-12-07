@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Grammar Check · GrammarAI{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block body %}
+<header class="app-header">
+  <a class="brand" href="{{ url_for('landing') }}">
+    <span class="brand-name">GrammarAI</span>
+  </a>
+  <div class="app-user">
+    <span class="user-name">{{ session.username }}</span>
+    <span class="avatar" aria-hidden="true">{{ session.username|initials }}</span>
+    <a class="signout" href="{{ url_for('logout') }}">Sign out</a>
+  </div>
+</header>
+
+<div class="app-grid" data-max-chars="{{ max_chars }}">
+  <aside class="recent" aria-label="Writing history">
+    <div class="recent-head">
+      <h2>Recent checks</h2>
+      <button type="button" class="link-btn" id="clearHistory">Clear</button>
+    </div>
+    <ul class="recent-list" id="recentList">
+      {% for r in recent %}
+      <li>
+        <button type="button" class="recent-item" data-id="{{ r.history_id }}">
+          <span class="recent-text">{{ r.original_text }}</span>
+          <time class="recent-time" data-utc="{{ r.created_at|iso_utc }}">{{ r.created_at|short_date }}</time>
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="recent-empty" id="recentEmpty" {% if recent %}hidden{% endif %}>No checks yet. Your recent checks will appear here.</p>
+
+    <div class="usage">
+      <strong>Usage this month</strong>
+      <div class="bar"><div class="bar-fill" id="usageBar" style="width: {{ percent }}%"></div></div>
+      <span id="usageText">{{ used }} / {{ limit }} checks used</span>
+    </div>
+  </aside>
+
+  <section class="editor" aria-label="Your text">
+    <div class="editor-head">
+      <h1>Grammar Check</h1>
+      <button type="button" class="btn btn-outline btn-sm" id="uploadBtn">&uarr; Upload file</button>
+      <input type="file" id="fileInput" accept=".txt,text/plain" hidden>
+    </div>
+    <textarea id="editor" maxlength="{{ max_chars }}" placeholder="Type or paste your English text here..." aria-label="Text to check"></textarea>
+    <p class="alert alert-error" id="errorBox" role="alert" hidden></p>
+    <div class="editor-foot">
+      <span class="count" id="count">0 characters · 0 words</span>
+      <div class="editor-actions">
+        <button type="button" class="btn btn-outline" id="clearBtn">Clear</button>
+        <button type="button" class="btn btn-primary" id="checkBtn">Check grammar &rarr;</button>
+      </div>
+    </div>
+  </section>
+  <section class="analysis" aria-label="AI analysis" aria-live="polite">
+    <div class="analysis-head">
+      <h2>AI Analysis</h2>
+      <span class="score-top" id="scoreTop" hidden>Score: <strong id="scoreTopNum"></strong></span>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <p><strong>Your results will appear here.</strong></p>
+      <p>Type or paste some text, then press <em>Check grammar</em>.</p>
+    </div>
+
+    <div id="results" hidden>
+      <div class="card score-card">
+        <div class="score-row"><span>Grammar score</span><span class="score-num" id="scoreNum"></span></div>
+        <div class="bar bar-lg"><div class="bar-fill" id="scoreBar"></div></div>
+      </div>
+
+      <p class="issue-count" id="issueCount"></p>
+      <div id="issues"></div>
+
+      <div class="card corrected-card">
+        <p class="corrected-label">&#10003; Corrected text</p>
+        <p class="corrected-text" id="corrected"></p>
+        <button type="button" class="link-btn link-green" id="copyBtn">Copy corrected text</button>
+      </div>
+
+      <div class="card" id="vocabCard" hidden>
+        <h3 class="card-title">Vocabulary suggestions</h3>
+        <div id="vocab"></div>
+      </div>
+
+      <div class="card" id="feedbackCard">
+        <h3 class="card-title">How was GrammarAI?</h3>
+        <div class="stars" id="stars" role="radiogroup" aria-label="Rating">
+          <button type="button" class="star" data-value="1" aria-label="1 star">&#9733;</button>
+          <button type="button" class="star" data-value="2" aria-label="2 stars">&#9733;</button>
+          <button type="button" class="star" data-value="3" aria-label="3 stars">&#9733;</button>
+          <button type="button" class="star" data-value="4" aria-label="4 stars">&#9733;</button>
+          <button type="button" class="star" data-value="5" aria-label="5 stars">&#9733;</button>
+        </div>
+        <div class="feedback-row">
+          <input type="text" id="comment" maxlength="500" placeholder="Tell us about your experience (optional)" aria-label="Comment">
+          <button type="button" class="btn btn-primary btn-sm" id="sendFeedback">Send</button>
+        </div>
+        <p class="feedback-msg" id="feedbackMsg" role="status"></p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}

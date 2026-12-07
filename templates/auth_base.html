@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body_class %}page-auth{% endblock %}
+{% block body %}
+<div class="auth-layout">
+  <aside class="auth-side">
+    <a class="brand brand-light" href="{{ url_for('landing') }}">
+      <span class="brand-name">GrammarAI</span>
+    </a>
+    <div class="auth-pitch">
+      <h2>Master Your <span class="accent-light">Writing.</span></h2>
+      <p>AI grammar checks that explain every fix, so you improve as you write..</p>
+    </div>
+    <div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+  </aside>
+
+  <section class="auth-main">
+    <div class="auth-form">
+      {% block form %}{% endblock %}
+      <p class="back-home"><a href="{{ url_for('landing') }}">&larr; Back to home</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

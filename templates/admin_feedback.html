@@ -1,0 +1,33 @@
+{% extends "admin_base.html" %}
+{% block title %}Feedback · GrammarAI Admin{% endblock %}
+{% block heading %}Feedback{% endblock %}
+{% block subheading %} · {{ summary.total }} submitted{% endblock %}
+{% block content %}
+<div class="stat-grid stat-grid-2">
+  <div class="stat-card">
+    <span class="stat-label label-amber">Average rating</span>
+    <strong class="stat-value value-amber">{{ summary.average if summary.average is not none else "–" }}<small> / 5</small></strong>
+    <span class="stat-sub">from {{ summary.total }} response{{ '' if summary.total == 1 else 's' }}</span>
+  </div>
+</div>
+
+<section class="panel">
+  {% if not items %}<p class="muted-note">No feedback has been submitted yet.</p>{% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>User</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for f in items %}
+        <tr>
+          <td>{{ f.username }}<br><span class="cell-sub">{{ f.email }}</span></td>
+          <td><span class="stars-static" aria-label="{{ f.rating }} out of 5">{{ '★' * f.rating }}<span class="off">{{ '★' * (5 - f.rating) }}</span></span></td>
+          <td class="wrap">{{ f.comment if f.comment else "–" }}</td>
+          <td>{{ f.created_at|short_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

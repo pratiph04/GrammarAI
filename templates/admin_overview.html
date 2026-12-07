@@ -1,0 +1,53 @@
+{% extends "admin_base.html" %}
+{% block title %}Dashboard · GrammarAI Admin{% endblock %}
+{% block heading %}Dashboard Overview{% endblock %}
+{% block subheading %} · {{ today_text }}{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label label-indigo">Total Users</span>
+    <strong class="stat-value value-indigo">{{ stats.total_users }}</strong>
+    <span class="stat-sub">{{ stats.new_users_month }} joined this month</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label label-green">Grammar Corrections</span>
+    <strong class="stat-value value-green">{{ stats.total_checks }}</strong>
+    <span class="stat-sub">{{ stats.checks_week }} in the last 7 days</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label label-amber">Active Today</span>
+    <strong class="stat-value value-amber">{{ stats.active_today }}</strong>
+    <span class="stat-sub">{{ stats.active_yesterday }} yesterday</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label label-violet">Avg. Score</span>
+    <strong class="stat-value value-violet">{{ stats.avg_score if stats.avg_score is not none else "–" }}</strong>
+    <span class="stat-sub">across all checks</span>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Correction Activity</h2><span>Last 7 days</span></div>
+  <div class="chart" role="img" aria-label="Grammar checks per day for the last 7 days">
+    {% for bar in bars %}
+    <div class="chart-col">
+      <span class="chart-count">{{ bar.count if bar.count else "" }}</span>
+      <div class="chart-track"><div class="chart-bar{{ ' is-empty' if bar.count == 0 }}" style="height: {{ bar.height }}%"></div></div>
+      <span class="chart-label">{{ bar.label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Recent Users</h2><a href="{{ url_for('admin_users') }}">View all &rarr;</a></div>
+  {% if not recent_users %}<p class="muted-note">No users have registered yet.</p>{% endif %}
+  {% for u in recent_users %}
+  <div class="user-row">
+    <span class="user-avatar" aria-hidden="true">{{ u.username|initials }}</span>
+    <div class="user-info"><strong>{{ u.username }}</strong><span>{{ u.email }}</span></div>
+    <div class="user-meta"><strong>{{ u.checks }} check{{ '' if u.checks == 1 else 's' }}</strong><span>joined {{ u.joined_at|time_ago }}</span></div>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

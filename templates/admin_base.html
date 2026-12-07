@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% block body %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <a class="brand brand-light" href="{{ url_for('admin_overview') }}">
+        <span class="brand-name">GrammarAI</span>
+      </a>
+      <span class="admin-badge">ADMIN</span>
+    </div>
+    <nav class="admin-nav" aria-label="Administrator">
+      <a href="{{ url_for('admin_overview') }}" class="{{ 'active' if page == 'overview' }}">Overview</a>
+      <a href="{{ url_for('admin_users') }}" class="{{ 'active' if page == 'users' }}">Users</a>
+      <a href="{{ url_for('admin_feedback') }}" class="{{ 'active' if page == 'feedback' }}">Feedback</a>
+      <a href="{{ url_for('admin_reports') }}" class="{{ 'active' if page == 'reports' }}">Reports</a>
+    </nav>
+    <a class="admin-signout" href="{{ url_for('admin_logout') }}">Sign out</a>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-head">
+      <h1>{% block heading %}{% endblock %}</h1>
+      <p>GrammarAI Administration{% block subheading %}{% endblock %}</p>
+    </header>
+    <div class="admin-body">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal · GrammarAI{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">{% endblock %}
+{% block body_class %}page-admin-login{% endblock %}
+{% block body %}
+<main class="admin-login">
+  <h1>Admin Portal</h1>
+  <form class="login-card" method="post" novalidate>
+    {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+    <div class="field">
+      <label for="email">Administrator email</label>
+      <input id="email" name="email" type="text"  autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-block btn-accent">Sign in as admin</button>
+  </form>
+
+  <a class="login-back" href="{{ url_for('landing') }}">&larr; Back to main site</a>
+</main>
+{% endblock %}

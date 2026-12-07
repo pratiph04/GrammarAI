@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}GrammarAI: Write with perfect grammar{% endblock %}
+{% block body_class %}page-landing{% endblock %}
+{% block body %}
+<header class="site-nav">
+  <a class="brand" href="{{ url_for('landing') }}">
+    <span class="brand-name">GrammarAI</span>
+  </a>
+  <nav class="site-nav-links">
+    {% if session.user_id %}
+      <a class="nav-link" href="{{ url_for('logout') }}">Sign out</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('checker') }}">Open app</a>
+    {% else %}
+      <a class="nav-link" href="{{ url_for('login') }}">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Get started</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Write with <span class="accent">perfect grammar,</span> every time.</h1>
+    <p class="hero-text">GrammarAI analyses your text within seconds, provides explanations for each correction, and helps you understand the reasons behind every mistake.</p>
+    <div class="hero-actions">
+      {% if session.user_id %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('checker') }}">Open the grammar checker</a>
+      {% else %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Start for free</a>
+        <a class="btn btn-outline btn-lg" href="{{ url_for('login') }}">Sign in to your account</a>
+      {% endif %}
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <a href="{{ url_for('admin_login') }}">Administrator</a>
+</footer>
+{% endblock %}

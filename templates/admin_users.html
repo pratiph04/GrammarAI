@@ -1,0 +1,26 @@
+{% extends "admin_base.html" %}
+{% block title %}Users · GrammarAI Admin{% endblock %}
+{% block heading %}Users{% endblock %}
+{% block subheading %} · {{ users|length }} registered{% endblock %}
+{% block content %}
+<section class="panel">
+  {% if not users %}<p class="muted-note">No users have registered yet.</p>{% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>User</th><th>Email</th><th>Joined</th><th class="num">Checks</th><th>Last active</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><div class="cell-user"><span class="user-avatar" aria-hidden="true">{{ u.username|initials }}</span>{{ u.username }}</div></td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.joined_at|short_date }}</td>
+          <td class="num">{{ u.checks }}</td>
+          <td>{{ u.last_active|time_ago if u.last_active else "never" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
