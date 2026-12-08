@@ -1,0 +1,4 @@
+.env
+grammar.db
+__pycache__/
+venv/
