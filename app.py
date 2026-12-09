@@ -269,9 +269,12 @@ def api_check():
     try:
         result = check_grammar(text)
     except Exception as error:
-        print("AI request failed:", type(error).__name__, error)     # shows in your terminal
+        print("AI request failed:", type(error).__name__, error)    
         return jsonify(error="The AI service is unavailable. Please try again."), 502
 
+   
+    if result["is_english"] is False:
+        return jsonify(error=result["message"]), 400
     history_id, created_at = database.add_history(user_id, text, result)
     result["history_id"] = history_id
     result["created_at"] = iso_utc(created_at)
@@ -288,7 +291,7 @@ def api_extract_docx():
     if file is None or not file.filename.lower().endswith(".docx"):
         return jsonify(error="Please choose a .docx file."), 400
 
-    # a .docx file is a zip of XML files, so we let python-docx open it for us
+    
     try:
         document = Document(file)
     except Exception:
