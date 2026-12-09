@@ -6,10 +6,19 @@ from openai import OpenAI
 
 load_dotenv()
 
-PROMPT = """You are an English writing tutor. The user gives you English text. Correct grammar, spelling, punctuation and word choice without changing the meaning.
+PROMPT = """You are an English writing tutor. The user gives you some text.
+
+STEP 1. Decide if the text is English.
+If it is mostly NOT English (another language such as Tamil, Malay or Chinese, another language written in English letters, or random letters that are not words), reply with ONLY this JSON object:
+{"is_english": false, "message": "One short sentence saying that the text is not English."}
+Names of people, places and brands are fine.
+
+STEP 2. If the text is English, correct grammar, spelling, punctuation and word choice without changing the meaning.
 Reply with ONLY a JSON object in exactly this shape:
 {
+    "is_english": true,
     "corrected_text": "the full corrected text",
+    "improved_text": "a better written version of the corrected text",
     "score": 74,
     "errors": [
         {"original": "wrong part", "correction": "fixed part", "category": "Subject-verb agreement", "explanation": "one or two short sentences"}
@@ -18,8 +27,10 @@ Reply with ONLY a JSON object in exactly this shape:
         {"word": "weak word", "suggestion": "better word", "reason": "why it is better"}
     ]
 }
+"improved_text" is a paraphrase of the corrected text that sounds clearer, more natural and flows better. Keep the same meaning, do not add new facts. If the text is already excellent, return it unchanged.
 "score" is a whole number from 0 to 100 for the grammar quality of the ORIGINAL text. 100 means no errors.
 "category" is a short label of 1 to 3 words, for example "Spelling", "Punctuation", "Past participle" or "Subject-verb agreement".
+If one word inside an English sentence is not an English word (a word from another language, or made-up letters), never leave it unchanged. Add an error with the category "Not an English word", put that word in "original", and put the closest English word in "correction". If you cannot tell what was meant, leave "correction" empty and say in the explanation that it is not an English word.
 Vocabulary is only for optional style upgrades of words that are already correct
 (for example "good" -> "excellent"). Never repeat a spelling or grammar error there.
 Use at most 5 vocabulary items. If there are no errors, return the text unchanged, a score of 100 and empty lists.
@@ -39,6 +50,15 @@ def clean_result(data, original_text):
 
     if not isinstance(data, dict):
         data = {}
+    
+    is_english = True
+    if data.get("is_english") is False:
+        is_english = False
+
+    message = "This text does not look like English. Please enter English text."
+    if isinstance(data.get("message"), str):
+        if data["message"].strip() != "":
+            message = data["message"].strip()
 
     corrected_text = original_text
     if "corrected_text" in data:
@@ -46,6 +66,10 @@ def clean_result(data, original_text):
             corrected_text = data["corrected_text"]
 
     
+    improved_text = ""
+    if "improved_text" in data:
+        if isinstance(data["improved_text"], str):
+            improved_text = data["improved_text"]
     errors = []
     if "errors" in data:
         if isinstance(data["errors"], list):
@@ -84,10 +108,14 @@ def clean_result(data, original_text):
         score = 100
 
     result = {}
+    result["is_english"] = is_english
+    result["message"] = message
     result["corrected_text"] = corrected_text
+    result["improved_text"] = improved_text
     result["score"] = score
     result["errors"] = errors
     result["vocabulary"] = vocabulary
+
     return result
 
 
