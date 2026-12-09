@@ -4,12 +4,14 @@ import json
 import os
 import re
 from datetime import datetime, timedelta, timezone
+from docx import Document
 from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 import database
 from check import check_grammar
 from mailer import send_reset_email
+
 
 load_dotenv()
 
@@ -24,6 +26,14 @@ secret_key = os.environ.get("SECRET_KEY")
 if not secret_key:
     secret_key = os.urandom(24)
 app.secret_key = secret_key
+
+app.config["SESSION_COOKIE_HTTPONLY"] = True      # JavaScript cannot read the login cookie
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"     # other websites cannot post to us as you
+app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024    # refuse requests bigger than 1 MB
+
+# When the site is online (APP_URL starts with https), the login cookie is only sent over https.
+# On your own computer APP_URL is empty, so this stays False and http://127.0.0.1:5000 still works.
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("APP_URL", "").startswith("https")
 
 
 database.init_db()      
@@ -269,6 +279,31 @@ def api_check():
     result["limit"] = MONTHLY_LIMIT
     return jsonify(result)
 
+@app.route("/api/extract-docx", methods=["POST"])
+def api_extract_docx():
+    if "user_id" not in session:
+        return jsonify(error="Please sign in first."), 401
+
+    file = request.files.get("file")
+    if file is None or not file.filename.lower().endswith(".docx"):
+        return jsonify(error="Please choose a .docx file."), 400
+
+    # a .docx file is a zip of XML files, so we let python-docx open it for us
+    try:
+        document = Document(file)
+    except Exception:
+        return jsonify(error="Could not read that .docx file."), 400
+
+    lines = []
+    for paragraph in document.paragraphs:
+        lines.append(paragraph.text)
+    text = "\n".join(lines).strip()
+
+    if text == "":
+        return jsonify(error="That file has no text."), 400
+    if len(text) > MAX_CHARS:
+        return jsonify(error="That file has " + str(len(text)) + " characters. The limit is " + str(MAX_CHARS) + "."), 400
+    return jsonify(text=text)
 
 @app.route("/api/history/<int:history_id>")
 def api_history_item(history_id):
