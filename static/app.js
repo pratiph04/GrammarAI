@@ -1,12 +1,5 @@
-// app.js: the JavaScript for the grammar checker page (/app)
-//
-// Important: everything the AI sends back is put on the page with textContent, never with
-// innerHTML. textContent shows text as plain text, so the AI's words can never add
-// HTML or scripts to your page.
-
 const MAX_CHARS = Number(document.querySelector(".app-grid").dataset.maxChars);
 
-// ---------------------------------------------------------------- find the things on the page
 const editor = document.getElementById("editor");
 const countText = document.getElementById("count");
 const checkBtn = document.getElementById("checkBtn");
@@ -364,7 +357,7 @@ copyBtn.addEventListener("click", async function () {
 });
 
 
-// ---------------------------------------------------------------- upload a .txt file into the text box
+// ---------------------------------------------------------------- upload a .txt or .docx file into the text box
 uploadBtn.addEventListener("click", function () {
   fileInput.click();           // opens the "choose a file" window
 });
@@ -377,15 +370,40 @@ fileInput.addEventListener("change", function () {
   }
 
   showError("");
-  if (!/\.txt$/i.test(file.name)) {
-    showError("Please choose a .txt file.");
+  const isTxt = /\.txt$/i.test(file.name);
+  const isDocx = /\.docx$/i.test(file.name);
+  if (!isTxt && !isDocx) {
+    showError("Please choose a .txt or .docx file.");
     return;
   }
-  if (file.size > 100 * 1024) {
+  if (file.size > 500 * 1024) {
     showError("That file is too big.");
     return;
   }
 
+  // .docx: send it to the server, which pulls the text out and sends it back
+  if (isDocx) {
+    const form = new FormData();
+    form.append("file", file);
+    fetch("/api/extract-docx", { method: "POST", body: form })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.error) {
+          showError(data.error);
+          return;
+        }
+        editor.value = data.text;
+        updateCount();
+      })
+      .catch(function () {
+        showError("Could not read that file.");
+      });
+    return;
+  }
+
+  // .txt: the browser can read it by itself
   const reader = new FileReader();
   reader.onload = function () {
     const text = String(reader.result);
@@ -401,7 +419,6 @@ fileInput.addEventListener("change", function () {
   };
   reader.readAsText(file);
 });
-
 
 // ---------------------------------------------------------------- feedback stars
 // Colours the first "rating" stars
